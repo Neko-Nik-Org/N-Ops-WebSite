@@ -1,0 +1,403 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { roadmap, statuses, statusHelp } from "../data/roadmap.js";
+
+const items = roadmap.stops.flatMap((s) => s.items);
+const lit = roadmap.stops.findLastIndex((s) => s.state === "done" || s.state === "now");
+const dur = 0.45 + 0.35 * Math.max(lit, 0);
+const delay = (i) => (lit > 0 && i <= lit ? 0.15 + (i / lit) * dur : 0.1).toFixed(2);
+const badge = { now: "We are here", done: "Done", next: "Coming next", later: "Later" };
+const mono = (text) => text.split(/(`[^`]+`)/).filter(Boolean).map((t) => ({ t: t.replace(/`/g, ""), code: t.startsWith("`") }));
+---
+<BaseLayout title="Roadmap — N-Ops" description="What already runs in N-Ops, what is being built now, and what comes next." path="/roadmap">
+<section class="nr" aria-labelledby="nr-title" style={`--nr-dur:${dur}s`} data-lit={lit}>
+  <div class="wrap">
+    <header class="nr-head">
+      <div>
+        <p class="eyebrow"><span class="bar"></span>Product</p>
+        <h1 class="nr-title" id="nr-title">Road<span class="grad-t">map</span></h1>
+        <p class="nr-lede">What already runs, what we're building now, and what comes next. <span class="nr-nb">N-Ops</span> is open source under GPL-3.0, so you can watch every change land on GitHub.</p>
+        <p class="nr-updated">{roadmap.updated}</p>
+      </div>
+    </header>
+
+    <div class="nr-filter" role="group" aria-label="Show items by status">
+      {Object.entries(statuses).map(([s, label]) => (
+        <button type="button" class="nr-chip" data-s={s} aria-pressed="false">
+          <span class="nr-chip-top"><span class="nr-glyph" data-s={s} aria-hidden="true"></span><span>{label}</span><span class="nr-count">{items.filter((it) => it.s === s).length}</span></span>
+          <span class="nr-help">{statusHelp[s]}</span>
+        </button>
+      ))}
+    </div>
+    <p class="nr-hint">Select a status to highlight it.</p>
+
+    <ol class="nr-line">
+      <li class="nr-track" aria-hidden="true" role="presentation"><span class="nr-track-fill"></span></li>
+      {roadmap.stops.map((stop, i) => (
+        <li class="nr-stop" data-state={stop.state}>
+          <span class="nr-node" aria-hidden="true" style={`--d:${delay(i)}s`}></span>
+          <div class="nr-stop-head">
+            <p class="nr-when">{stop.when}</p>
+            <div class="nr-name-row">
+              <h2>{stop.name}</h2>
+              {badge[stop.state] && <span class="nr-badge" data-b={stop.state}>{badge[stop.state]}</span>}
+            </div>
+            <p class="nr-sum">{stop.summary}</p>
+            <div class="nr-meter">
+              <span class="nr-bar" aria-hidden="true">{stop.items.map((it) => <i data-s={it.s}></i>)}</span>
+              <span>{stop.items.filter((it) => it.s === "working").length} of {stop.items.length} working</span>
+            </div>
+          </div>
+          <ul class="nr-items">
+            {stop.items.map((it) => (
+              <li class="nr-item" data-s={it.s}>
+                <span class="nr-glyph" data-s={it.s} aria-hidden="true"></span>
+                <div>
+                  <h3>{it.title} <span class="nr-status" data-s={it.s}>{statuses[it.s]}</span></h3>
+                  <p>{mono(it.text).map((p) => (p.code ? <code>{p.t}</code> : p.t))}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+
+    <footer class="nr-foot">
+      <p>Missing something you need? <a href="https://github.com/Neko-Nik-Org/N-Ops-Main-API/issues" rel="noopener">Open an issue on GitHub</a> and tell us how you'd use it.</p>
+      <a class="nr-btn" href="/waitlist">Join the waitlist</a>
+    </footer>
+  </div>
+</section>
+</BaseLayout>
+
+<style>
+  .nr {
+    --bg: var(--color-bg);
+    --text: var(--color-ink);
+    --muted: var(--color-mute);
+    --rule: var(--color-line);
+    --rule-strong: var(--color-line-2);
+    --g1: var(--color-mint-ink);
+    --g2: var(--color-violet-ink);
+    --accent-text: #0B7F62;
+    --s-working: #0B7F62;
+    --s-building: #B57400;
+    --s-design: var(--color-mute);
+    --s-planned: #8E95A0;
+    --btn-bg: var(--color-chip-bg);
+    --btn-text: var(--color-chip-ink);
+    --now-tint: rgba(11, 127, 98, 0.10);
+    --pulse: rgba(15, 163, 122, 0.35);
+    --pulse-0: rgba(15, 163, 122, 0);
+    color: var(--text);
+    padding: clamp(28px, 4.5vw, 64px) 0 clamp(64px, 8vw, 128px);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  :global([data-theme="dark"]) .nr {
+    --g1: var(--color-mint);
+    --g2: var(--color-violet);
+    --accent-text: var(--color-mint);
+    --s-working: var(--color-mint);
+    --s-building: var(--color-amber);
+    --s-planned: #5F6B7A;
+    --btn-bg: var(--color-mint);
+    --btn-text: #06281F;
+    --now-tint: rgba(76, 242, 192, 0.12);
+    --pulse: rgba(76, 242, 192, 0.45);
+    --pulse-0: rgba(76, 242, 192, 0);
+  }
+
+  .nr *, .nr *::before, .nr *::after { box-sizing: border-box; }
+  
+  /* ---------- header ---------- */
+  .nr-head { margin-bottom: 32px; }
+  .nr-title {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: clamp(2.75rem, 6.5vw, 4.75rem);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    margin: 20px 0 0;
+    max-width: none;
+  }
+  .nr-lede {
+    max-width: 54ch;
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  .nr-updated { margin: 12px 0 0; color: var(--muted); font-size: 0.875rem; }
+
+  .nr-filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .nr-chip {
+    display: block; padding: 14px 16px; text-align: left;
+    border: 1px solid var(--rule-strong); border-radius: 12px;
+    background: var(--bg); color: var(--text);
+    font: 600 0.9375rem/1.3 var(--font-sans);
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .nr-chip:hover { border-color: var(--muted); }
+  .nr-chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .nr-chip[aria-pressed="true"] .nr-glyph { box-shadow: 0 0 0 2px var(--bg); }
+  .nr-chip-top { display: flex; align-items: center; gap: 8px; }
+  .nr-help { display: block; margin-top: 4px; font-weight: 400; font-size: 0.875rem; opacity: 0.7; }
+  .nr-hint { margin: 10px 0 clamp(28px, 4vw, 44px); color: var(--muted); font-size: 0.8125rem; }
+  .nr-count { margin-left: auto; font-variant-numeric: tabular-nums; opacity: 0.65; }
+
+  /* ---------- status glyphs (shape + colour, never colour alone) ---------- */
+  .nr-glyph {
+    flex: none; display: inline-block;
+    width: 11px; height: 11px; border-radius: 50%;
+  }
+  .nr-glyph[data-s="working"]  { background: var(--s-working); }
+  .nr-glyph[data-s="building"] { border: 2px solid var(--s-building); background: linear-gradient(90deg, var(--s-building) 50%, transparent 50%); }
+  .nr-glyph[data-s="design"]   { border: 2px solid var(--s-design); }
+  .nr-glyph[data-s="planned"]  { border: 2px dotted var(--s-planned); }
+
+  /* ---------- the release line: top to bottom ---------- */
+  .nr-line { list-style: none; margin: 0; padding: 0; position: relative; display: grid; row-gap: 20px; }
+  .nr-track {
+    position: absolute; left: 0; top: 0; width: 0; height: 2px;
+    background: var(--rule-strong);
+    pointer-events: none;
+  }
+  .nr-track-fill {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, var(--g1), var(--g2));
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform var(--nr-dur, 0.9s) cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
+  }
+  .nr-track.is-v .nr-track-fill {
+    background: linear-gradient(180deg, var(--g1), var(--g2));
+    transform-origin: center top;
+    transform: scaleY(0);
+  }
+  .nr.is-live .nr-track-fill { transform: scaleX(var(--fill, 0)); }
+  .nr.is-live .nr-track.is-v .nr-track-fill { transform: scaleY(var(--fill, 0)); }
+
+  .nr-stop {
+    position: relative; min-width: 0;
+    display: grid;
+    grid-template-columns: 26px minmax(0, 300px) minmax(0, 1fr);
+    align-items: start;
+    column-gap: clamp(16px, 3vw, 40px);
+    padding: 24px 0;
+  }
+  .nr-stop[data-state="now"]::before {
+    content: ""; position: absolute; inset: 0 -16px; border-radius: 14px;
+    background: var(--now-tint); opacity: 0.55; pointer-events: none;
+  }
+  .nr-stop-head, .nr-items { position: relative; }
+
+  /* station node, drawn like the nodes in the N-Ops mark */
+  .nr-node {
+    position: relative; z-index: 1;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--rule-strong);
+  }
+  .nr-stop[data-state="later"] .nr-node { border-style: dashed; }
+  .nr-node::before {
+    content: ""; position: absolute; inset: -2px; border-radius: 50%;
+    border: 3px solid transparent;
+    background:
+      linear-gradient(var(--bg), var(--bg)) padding-box,
+      linear-gradient(45deg, var(--g1), var(--g2)) border-box;
+    opacity: 0;
+    transition: opacity 0.35s ease var(--d, 0s);
+  }
+  .nr-node::after {
+    content: ""; position: absolute; inset: 6px; border-radius: 50%;
+    background: linear-gradient(45deg, var(--g1), var(--g2));
+    transform: scale(0);
+    transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--d, 0s) + 0.1s);
+  }
+  .nr.is-live .nr-stop[data-state="done"] .nr-node::before,
+  .nr.is-live .nr-stop[data-state="now"] .nr-node::before { opacity: 1; }
+  .nr.is-live .nr-stop[data-state="done"] .nr-node::after { transform: scale(1); }
+  .nr.is-live .nr-stop[data-state="now"] .nr-node {
+    animation: nr-pulse 2.4s ease-out calc(var(--d, 0s) + 0.4s) infinite;
+  }
+  @keyframes nr-pulse {
+    0%   { box-shadow: 0 0 0 0 var(--pulse); }
+    70%  { box-shadow: 0 0 0 12px var(--pulse-0); }
+    100% { box-shadow: 0 0 0 12px var(--pulse-0); }
+  }
+
+  .nr-stop-head { min-width: 0; }
+  .nr-when {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    margin: 0 0 8px;
+    font-family: var(--font-sans);
+    font-weight: 500; font-size: 0.875rem; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .nr-nb { white-space: nowrap; }
+  .nr-name-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .nr-badge {
+    display: inline-flex; align-items: center; white-space: nowrap;
+    height: 22px; padding: 0 8px; border-radius: 6px;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem; font-weight: 600;
+  }
+  .nr-badge[data-b="now"]  { background: var(--now-tint); color: var(--accent-text); }
+  .nr-badge:not([data-b="now"]) { border: 1px solid var(--rule-strong); color: var(--text); }
+  .nr-stop-head h2 {
+    max-width: none;
+    margin: 0;
+    font-family: var(--font-sans);
+    font-weight: 600; font-size: 1.5rem; line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .nr-sum { margin: 8px 0 0; color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
+
+  .nr-meter {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 16px;
+    font-size: 0.8125rem; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .nr-bar { display: flex; gap: 3px; }
+  .nr-bar i { display: block; width: 14px; height: 4px; border-radius: 2px; }
+  .nr-bar i[data-s="working"]  { background: var(--s-working); }
+  .nr-bar i[data-s="building"] { background: var(--s-building); }
+  .nr-bar i[data-s="design"]   { background: var(--s-design); opacity: 0.55; }
+  .nr-bar i[data-s="planned"]  { background: var(--rule-strong); }
+
+  .nr-items { list-style: none; margin: 0; padding: 0; min-width: 0; }
+  .nr-item {
+    display: grid; grid-template-columns: 11px minmax(0, 1fr); column-gap: 12px;
+    padding: 14px 0 16px;
+    border-top: 1px solid var(--rule);
+    transition: opacity 0.2s ease;
+  }
+  .nr-item:first-child { border-top: 0; padding-top: 0; }
+  .nr-status {
+    display: inline-block; vertical-align: 1px; margin-left: 6px; padding: 1px 8px;
+    border: 1px solid var(--rule-strong); border-radius: 999px;
+    font-weight: 500; font-size: 0.75rem; white-space: nowrap; color: var(--muted);
+  }
+  .nr-status[data-s="working"]  { border-color: var(--s-working); color: var(--accent-text); }
+  .nr-status[data-s="building"] { border-color: var(--s-building); color: var(--text); }
+  .nr-item .nr-glyph { margin-top: 5px; }
+  .nr-item h3 {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-weight: 600; font-size: 1rem; line-height: 1.3; letter-spacing: -0.005em;
+  }
+  .nr-item p { margin: 4px 0 0; color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
+  .nr-item code {
+    font-family: var(--font-mono); font-size: 0.8125rem;
+    color: var(--text);
+  }
+  .nr-item.is-dim { opacity: 0.22; }
+
+  /* ---------- footer ---------- */
+  .nr-foot {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 20px 32px;
+    margin-top: clamp(48px, 6vw, 72px);
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+  }
+  .nr-foot p { margin: 0; max-width: 60ch; color: var(--muted); }
+  .nr-foot a:not(.nr-btn) {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--g1);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .nr-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 46px; padding: 0 22px; border-radius: 10px;
+    background: var(--btn-bg); color: var(--btn-text);
+    font: 600 0.9375rem/1 var(--font-sans);
+    text-decoration: none;
+    transition: filter 0.15s;
+  }
+  .nr-btn:hover { filter: brightness(1.08); }
+
+  .nr :focus-visible { outline: 2px solid var(--g1); outline-offset: 3px; border-radius: 6px; }
+
+  @media (max-width: 860px) {
+    .nr-stop { grid-template-columns: 26px minmax(0, 1fr); row-gap: 18px; }
+    .nr-node { grid-column: 1; grid-row: 1; }
+    .nr-stop-head, .nr-items { grid-column: 2; }
+    .nr-stop[data-state="now"]::before { inset: 0 -10px; }
+  }
+  @media (max-width: 560px) {
+    .nr-stop-head h2 { font-size: 1.375rem; }
+    .nr-btn { width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nr-track-fill, .nr-node::before, .nr-node::after, .nr-item { transition: none !important; }
+    .nr.is-live .nr-stop[data-state="now"] .nr-node { animation: none; box-shadow: 0 0 0 5px var(--now-tint); }
+  }
+</style>
+
+<script>
+(function () {
+  const root = document.querySelector(".nr");
+  if (!root) return;
+  const line = root.querySelector(".nr-line");
+  const track = line.querySelector(".nr-track");
+  const fill = track.querySelector(".nr-track-fill");
+  const nodes = [...line.querySelectorAll(".nr-node")];
+  const lit = Number(root.dataset.lit);
+
+  /* status filter */
+  let active = null;
+  const chips = [...root.querySelectorAll(".nr-chip")];
+  chips.forEach((c) => c.addEventListener("click", () => {
+    active = active === c.dataset.s ? null : c.dataset.s;
+    chips.forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.s === active)));
+    root.querySelectorAll(".nr-item").forEach((it) => it.classList.toggle("is-dim", !!active && it.dataset.s !== active));
+  }));
+
+  /* the line runs through every node, lit up to the "now" station */
+  function placeTrack() {
+    if (nodes.length < 2) return;
+    var box = line.getBoundingClientRect();
+    var c = nodes.map(function (n) {
+      var r = n.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
+    });
+    var first = c[0], last = c[c.length - 1];
+    var vertical = Math.abs(c[1].y - first.y) > 4;
+    track.classList.toggle("is-v", vertical);
+    var frac = 0;
+    if (vertical) {
+      var h = last.y - first.y;
+      track.style.cssText = "left:" + (first.x - 1) + "px;top:" + first.y + "px;width:2px;height:" + h + "px";
+      frac = lit >= 0 ? (c[lit].y - first.y) / h : 0;
+    } else {
+      var w = last.x - first.x;
+      track.style.cssText = "left:" + first.x + "px;top:" + (first.y - 1) + "px;height:2px;width:" + w + "px";
+      frac = lit >= 0 ? (c[lit].x - first.x) / w : 0;
+    }
+    fill.style.setProperty("--fill", frac.toFixed(4));
+  }
+  placeTrack();
+  if (window.ResizeObserver) new ResizeObserver(placeTrack).observe(line);
+  else window.addEventListener("resize", placeTrack);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeTrack);
+
+  /* ---- bring the line online once the section scrolls into view ---- */
+  function goLive() { requestAnimationFrame(function () { root.classList.add("is-live"); }); }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { goLive(); io.disconnect(); }
+    }, { threshold: 0.2 });
+    io.observe(line);
+  } else {
+    goLive();
+  }
+})();
+</script>

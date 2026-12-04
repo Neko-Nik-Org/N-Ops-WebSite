@@ -1,0 +1,14 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import license from "../../LICENSE?raw";
+---
+<BaseLayout title="License (GNU GPL v3.0) — N-Ops" description="The full text of the GNU General Public License v3.0, under which N-Ops is released." path="/gpl">
+<section class="pt-[clamp(28px,4.5vw,64px)] pb-[clamp(64px,8vw,128px)]" aria-labelledby="li-h">
+  <div class="wrap max-w-[820px]">
+    <p class="eyebrow"><span class="bar"></span>Legal</p>
+    <h1 id="li-h" class="mt-5 text-[clamp(2.4rem,5vw,4.4rem)] leading-[.98] tracking-[-.05em]">GNU GPL <span class="grad-t">v3.0</span></h1>
+    <p class="mt-5 text-ink-2 text-[16px] leading-[1.7]">N-Ops is released under this license. The official copy is on <a href="https://www.gnu.org/licenses/gpl-3.0.html" rel="noopener" class="underline hover:text-mint-ink">gnu.org</a>.</p>
+    <pre class="mt-10 whitespace-pre-wrap break-words font-mono text-[12.5px] leading-[1.7] text-ink-2">{license}</pre>
+  </div>
+</section>
+</BaseLayout>

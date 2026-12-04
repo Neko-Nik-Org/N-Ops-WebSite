@@ -1,0 +1,48 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+const updated = "4 December 2026";
+const h = "max-w-none mt-12 text-[clamp(1.4rem,2.2vw,1.8rem)] font-semibold tracking-[-.03em]";
+const p = "mt-4 text-ink-2 text-[16px] leading-[1.7]";
+const ul = "mt-4 grid gap-2 list-disc pl-5 text-ink-2 text-[16px] leading-[1.7]";
+---
+<BaseLayout title="Terms of Service — N-Ops" description="The terms for using the N-Ops website and Managed Cloud service." path="/terms">
+<section class="pt-[clamp(28px,4.5vw,64px)] pb-[clamp(64px,8vw,128px)]" aria-labelledby="tos-h">
+  <div class="wrap max-w-[820px]">
+    <p class="eyebrow"><span class="bar"></span>Legal</p>
+    <h1 id="tos-h" class="mt-5 text-[clamp(2.4rem,5vw,4.4rem)] leading-[.98] tracking-[-.05em]">Terms of <span class="grad-t">Service</span></h1>
+    <p class="mt-5 font-mono text-xs text-mute">Last updated: {updated}</p>
+    <p class={p}>These terms govern your use of the nops.app website and the N-Ops Managed Cloud service offered by Neko Nik, powered by YSPL, Yukthi Systems Private Limited ("we", "us"). By using them, you agree to these terms. If you use them for an organization, you confirm you may accept these terms for it.</p>
+    <h2 class={h}>1. Open-source software</h2>
+    <p class={p}>The N-Ops software is licensed under the <a class="underline hover:text-mint-ink" href="/gpl">GNU GPL v3.0</a>. Nothing in these terms limits your rights under that license. If you self-host N-Ops, you run it yourself and are responsible for your installation and the data in it.</p>
+    <h2 class={h}>2. Accounts</h2>
+    <p class={p}>Give accurate information, keep your passwords, API keys and devices secure, and tell us promptly about any unauthorized access. You are responsible for activity under your account and for the people you invite to your organization. You must be at least 16 years old.</p>
+    <h2 class={h}>3. Acceptable use</h2>
+    <p class={p}>You must not:</p>
+    <ul class={ul}>
+      <li>break the law or infringe the rights of others;</li>
+      <li>access servers, systems or data you are not authorized to access;</li>
+      <li>distribute malware, send spam, mine cryptocurrency without permission, or attack other systems;</li>
+      <li>disrupt the service, get around its limits or security, or test it for vulnerabilities outside our vulnerability reporting process;</li>
+      <li>resell the Managed Cloud service without our written permission.</li>
+    </ul>
+    <h2 class={h}>4. Your data</h2>
+    <p class={p}>You keep ownership of the data you put into N-Ops. You allow us to process it only as needed to run, secure and support the service. You are responsible for having the right to upload it and for keeping your own backups of anything critical. Our <a class="underline hover:text-mint-ink" href="/privacy">Privacy Policy</a> explains how we handle personal data.</p>
+    <h2 class={h}>5. Your servers and commands</h2>
+    <p class={p}>N-Ops can run commands, workflows and changes on servers you connect. You are responsible for those servers, for who you give access to, and for the results of actions run from your organization.</p>
+    <h2 class={h}>6. Plans and payment</h2>
+    <p class={p}>Current plans, free-tier limits and usage-based charges are shown on the <a class="underline hover:text-mint-ink" href="/pricing">pricing page</a> or in your order. You agree to pay the charges for your plan and applicable taxes. We will give notice before a price change applies to you. Service level commitments apply only where your plan or a written agreement includes them.</p>
+    <h2 class={h}>7. Suspension and termination</h2>
+    <p class={p}>You may stop using the service at any time. We may suspend or end access if you seriously or repeatedly break these terms, fail to pay, or put the service or others at risk. Where reasonable, we will tell you first and give you a chance to export your data.</p>
+    <h2 class={h}>8. Availability and changes to the service</h2>
+    <p class={p}>N-Ops is in active development. Features may change, and the service may be interrupted for maintenance or reasons outside our control.</p>
+    <h2 class={h}>9. Disclaimer</h2>
+    <p class={p}>To the extent the law allows, the website and service are provided "as is" and "as available", without warranties of any kind, including merchantability, fitness for a particular purpose and non-infringement.</p>
+    <h2 class={h}>10. Limitation of liability</h2>
+    <p class={p}>To the extent the law allows, we are not liable for indirect, incidental, special or consequential damages, or for lost profits, revenue or data. Our total liability for any claim is limited to the amount you paid us for the service in the 12 months before the event giving rise to it. Nothing here excludes liability that cannot be excluded by law.</p>
+    <h2 class={h}>11. Governing law</h2>
+    <p class={p}>These terms are governed by the laws of India, and the courts of India have jurisdiction, without removing any protection your local law requires.</p>
+    <h2 class={h}>12. Changes and contact</h2>
+    <p class={p}>We may update these terms and will change the date above when we do. Continuing to use the service after a change means you accept it. Questions: <a class="underline hover:text-mint-ink" href="/contact">contact form</a>.</p>
+  </div>
+</section>
+</BaseLayout>
