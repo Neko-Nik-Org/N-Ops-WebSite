@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+// Same accounts as .github/FUNDING.yml in N-Ops-Main-API. Add a method by adding a row; use only real, owner-verified accounts.
+const methods = [
+  { name: "GitHub Sponsors", account: "github.com/sponsors/Neko-Nik", url: "https://github.com/sponsors/Neko-Nik", text: "Sponsor the maintainer with your GitHub account.", action: "Sponsor on GitHub" },
+  { name: "Buy Me a Coffee", account: "buymeacoffee.com/nekonik", url: "https://buymeacoffee.com/nekonik", text: "Chip in a small amount.", action: "Buy a coffee" },
+  { name: "PayPal", account: "paypal.me/tnr777", url: "https://paypal.me/tnr777", text: "Send an amount of your choice with PayPal.", action: "Give with PayPal" },
+];
+---
+<BaseLayout title="Donate to N-Ops: Support the Open-Source Project" description="Support N-Ops, the open-source infrastructure control plane, through GitHub Sponsors, Buy Me a Coffee or PayPal." path="/donate">
+<section class="pt-[clamp(28px,4.5vw,64px)] pb-[clamp(64px,8vw,128px)]" aria-labelledby="dn-h">
+  <div class="wrap grid grid-cols-12 gap-x-[var(--gut)] gap-y-10 items-start">
+    <div class="col-span-4 max-bp2:col-span-12 bp2:sticky bp2:top-[calc(var(--nav)+24px)]">
+      <p class="eyebrow"><span class="bar"></span>Donate</p>
+      <h1 id="dn-h" class="mt-5 text-[clamp(2.4rem,4.4vw,3.9rem)] leading-[.95] tracking-[-.05em]">Support <span class="grad-t">N-Ops.</span></h1>
+      <p class="mt-4 max-w-[38ch] text-ink-2 text-[clamp(16px,1.25vw,18px)]">N-Ops is open source under the GNU GPL v3.0. If it's useful to you, a donation helps support its development.</p>
+      <p class="mt-6 max-w-[38ch] text-[14px] text-mute">Payments happen on the provider's own page. This website never asks for or stores your payment details.</p>
+    </div>
+    <ul class="col-span-8 bp2:col-start-5 max-bp2:col-span-12 grid gap-4">
+      {methods.map((m) => (
+        <li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-[clamp(20px,2vw,26px)] border border-line-2 bg-surface p-[clamp(20px,3vw,32px)]">
+          <div class="min-w-0">
+            <h2 class="max-w-none text-[clamp(1.3rem,2vw,1.6rem)] leading-[1.1] tracking-[-.03em]">{m.name}</h2>
+            <p class="mt-2 text-[15px] text-ink-2">{m.text}</p>
+            <p class="mt-1 font-mono text-[12.5px] text-mute break-all">{m.account}</p>
+          </div>
+          <a class="btn btn-dark max-bp4:grow max-bp4:justify-center" href={m.url} target="_blank" rel="noopener">{m.action}<span class="sr-only"> (opens in a new tab)</span></a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+</BaseLayout>
